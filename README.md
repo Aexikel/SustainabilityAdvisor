@@ -15,7 +15,7 @@ Scanning needs no account and no API keys.
 
 ## The model
 
-YOLOv8s (11.1 million parameters), fine-tuned for 50 epochs at 640 px with [`train.py`](train.py). Results on the validation set, read from the training record saved in `best.pt`:
+YOLOv8s (11.1 million parameters), fine-tuned for 50 epochs at 640 px with [`train.py`](train.py) on an 18-class version of the [TACO](https://github.com/pedropro/TACO) litter dataset. Results on the validation set, read from the training record saved in `best.pt`:
 
 | Metric | Score |
 |---|---|
@@ -66,3 +66,15 @@ pytest
 | `detector.py` | Opens photos, runs the model, groups the results |
 | `advisor.py` | Advice and points for each item |
 | `train.py` | Training script |
+
+## Credits
+
+Built by a team of three:
+
+- Nikhil ([@Aexikel](https://github.com/Aexikel)), team lead
+- Mohanraj
+- Manvanth
+
+The training photos and labels come from TACO:
+
+> Pedro F. Proença and Pedro Simões. *TACO: Trash Annotations in Context for Litter Detection.* [arXiv:2003.06975](https://arxiv.org/abs/2003.06975), 2020.
