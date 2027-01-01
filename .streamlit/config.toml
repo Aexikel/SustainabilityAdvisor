@@ -1,0 +1,20 @@
+[server]
+maxUploadSize = 15
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+baseRadius = "0.75rem"
+
+[theme.light]
+primaryColor = "#2b6e46"
+backgroundColor = "#fbfcf9"
+secondaryBackgroundColor = "#eef3ea"
+textColor = "#1c2a21"
+
+[theme.dark]
+primaryColor = "#3f8c5f"
+backgroundColor = "#121a15"
+secondaryBackgroundColor = "#1c2820"
+textColor = "#e6eee7"

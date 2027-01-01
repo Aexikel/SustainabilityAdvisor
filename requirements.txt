@@ -1,9 +1,6 @@
-streamlit
-numpy
-pandas
-plotly
-Pillow
-ultralytics-opencv-headless
-supabase
-google-generativeai
-streamlit-lottie
+streamlit~=1.69
+pandas~=3.1
+Pillow~=13.0
+ultralytics-opencv-headless~=8.4
+supabase~=2.34
+google-genai~=3.12
