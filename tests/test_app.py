@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 import streamlit as st
+from google.genai.errors import ClientError
 from PIL import Image
 from streamlit.testing.v1 import AppTest
 
@@ -119,7 +120,7 @@ def test_signed_in_scan_is_saved_once_and_stays_on_screen(clients):
 
 
 def test_gemini_answer_and_failure(clients, monkeypatch):
-    replies = [SimpleNamespace(text="Use a refillable bottle."), RuntimeError("down")]
+    replies = [SimpleNamespace(text="Use a refillable bottle."), ClientError(400, {"error": {"message": "bad key"}})]
 
     def generate_content(**_):
         reply = replies.pop(0)
@@ -130,9 +131,9 @@ def test_gemini_answer_and_failure(clients, monkeypatch):
     models = SimpleNamespace(generate_content=generate_content)
     monkeypatch.setattr("google.genai.Client", lambda **_: SimpleNamespace(models=models))
     app = scan(start(GEMINI_API_KEY="key"))
-    app.text_input[0].set_value("Any ideas?")
+    app.text_area[0].set_value("Any ideas?")
     button(app, "Ask").click().run()
     assert "Use a refillable bottle." in text(app)
     button(app, "Ask").click().run()
-    assert "Gemini did not answer" in text(app)
+    assert "Gemini did not answer (error 400)" in text(app)
     assert not app.exception

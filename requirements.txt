@@ -1,3 +1,6 @@
+# Use the CPU build of PyTorch. The default Linux build adds gigabytes of GPU libraries.
+--find-links https://download.pytorch.org/whl/cpu/torch/
+--find-links https://download.pytorch.org/whl/cpu/torchvision/
 streamlit~=1.69
 pandas~=3.1
 Pillow~=13.0
