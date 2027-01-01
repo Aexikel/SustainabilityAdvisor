@@ -3,6 +3,7 @@ import logging
 import pandas as pd
 import streamlit as st
 from google import genai
+from google.genai.errors import APIError
 from supabase import create_client
 from ultralytics import YOLO
 
@@ -79,11 +80,13 @@ def account_sidebar():
         return
 
     st.write("Sign in to keep a history of your scans. You can scan without an account.")
-    action = st.segmented_control("Account", ["Sign in", "Create account"], default="Sign in", label_visibility="collapsed")
+    action = st.segmented_control(
+        "Account", ["Sign in", "Create account"], default="Sign in", required=True, label_visibility="collapsed"
+    )
     with st.form("account"):
         email = st.text_input("Email")
         password = st.text_input("Password", type="password")
-        submitted = st.form_submit_button(action or "Sign in", width="stretch")
+        submitted = st.form_submit_button(action, width="stretch")
     if not submitted:
         return
     credentials = {"email": email, "password": password}
@@ -149,17 +152,19 @@ def show_suggestions(items):
     if not items or not secret("GEMINI_API_KEY"):
         return
     st.subheader("Ask for alternatives")
-    with st.form("question"):
-        question = st.text_input("Question", placeholder="How can I avoid this waste?", max_chars=300)
+    with st.form("question", enter_to_submit=False):
+        question = st.text_area("Question", placeholder="How can I avoid this waste?", max_chars=300, height=80)
         asked = st.form_submit_button("Ask")
     if asked and question.strip():
         with st.spinner("Asking Gemini…"):
             try:
                 st.session_state.answer = ask_gemini(items, question)
-            except Exception:
+            except Exception as error:
                 log.exception("Gemini request failed")
                 st.session_state.answer = None
-                st.error("Gemini did not answer. Try again in a moment.")
+                # 4xx means the key, model or quota is wrong, so trying again will not help.
+                reason = f" (error {error.code})" if isinstance(error, APIError) else ""
+                st.error(f"Gemini did not answer{reason}.")
     if st.session_state.answer:
         st.markdown(st.session_state.answer)
         st.caption("Written by AI. Check your local recycling rules.")
@@ -197,7 +202,9 @@ st.write("Take a photo of your waste to find out what each item is and how to di
 scanner, results = st.columns(2, gap="large")
 
 with scanner:
-    source = st.segmented_control("Photo source", ["Upload", "Camera"], default="Upload", label_visibility="collapsed")
+    source = st.segmented_control(
+        "Photo source", ["Upload", "Camera"], default="Upload", required=True, label_visibility="collapsed"
+    )
     if source == "Camera":
         photo = st.camera_input("Take a photo")
         files = [photo] if photo else []
