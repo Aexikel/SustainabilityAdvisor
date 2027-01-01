@@ -6,3 +6,4 @@ yoloDataset/
 archive.zip
 yolov8s.pt
 yolo26n.pt
+.pytest_cache/
